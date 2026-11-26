@@ -1,27 +1,70 @@
-import React from 'react';
-import { Stack } from 'expo-router';
+import React, { useEffect } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
-export default function RootLayout() {
+import { AuthProvider, useAuth } from '../context/AuthContext';
+import { globalStyles, palette } from '../styles';
+
+function RootLayoutNav() {
+  const { session, isLoading } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+  const rootNavigationState = useRootNavigationState();
+
+  useEffect(() => {
+    if (isLoading || !rootNavigationState?.key) {
+      return;
+    }
+
+    const isLoginRoute = segments[0] === 'login';
+
+    if (!session && !isLoginRoute) {
+      router.replace('/login');
+    } else if (session && isLoginRoute) {
+      router.replace('/(tabs)');
+    }
+  }, [session, isLoading, segments, rootNavigationState?.key, router]);
+
+  if (isLoading) {
+    return (
+      <>
+        <StatusBar style="dark" />
+        <View style={globalStyles.loadingContainer}>
+          <ActivityIndicator size="large" color={palette.primary} />
+          <Text
+            style={{
+              marginTop: 12,
+              color: palette.inkSecondary,
+              fontSize: 13,
+              fontWeight: '600',
+            }}
+          >
+            Memeriksa sesi tersimpan...
+          </Text>
+        </View>
+      </>
+    );
+  }
+
   return (
     <>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerStyle: {
-            backgroundColor: '#FFFFFF',
+            backgroundColor: palette.surface,
           },
-          headerTintColor: '#0F172A',
+          headerTintColor: palette.ink,
           headerTitleStyle: {
             fontWeight: '800',
           },
           headerShadowVisible: false,
           contentStyle: {
-            backgroundColor: '#F8FAFC',
+            backgroundColor: palette.canvas,
           },
         }}
       >
-        {}
         <Stack.Screen
           name="(tabs)"
           options={{
@@ -29,16 +72,14 @@ export default function RootLayout() {
           }}
         />
 
-        {}
         <Stack.Screen
           name="login"
           options={{
             title: 'Masuk Akun Pengguna',
-            headerShown: true,
+            headerShown: false,
           }}
         />
 
-        {}
         <Stack.Screen
           name="area/[id]"
           options={{
@@ -46,33 +87,38 @@ export default function RootLayout() {
           }}
         />
 
-        {}
         <Stack.Screen
           name="vehicles/[id]"
           options={{
-            title: 'Spesifikasi Kendaraan API',
+            title: 'Spesifikasi Kendaraan',
           }}
         />
 
-        {}
         <Stack.Screen
           name="vehicles/promise-demo"
           options={{
-            title: 'Demo Promise .then() / catch()',
+            title: 'Demo Promise (.then / .catch)',
           }}
         />
 
-        {}
         <Stack.Screen
           name="modal/ticket"
           options={{
-            title: 'E-Tiket Digital',
+            title: 'E-Tiket Parkir',
             presentation: 'modal',
-            headerStyle: { backgroundColor: '#1E293B' },
-            headerTintColor: '#F8FAFC',
+            headerStyle: { backgroundColor: palette.primary },
+            headerTintColor: '#FFFFFF',
           }}
         />
       </Stack>
     </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <RootLayoutNav />
+    </AuthProvider>
   );
 }
