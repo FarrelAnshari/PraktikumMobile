@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
+  RefreshControl,
   SafeAreaView,
   ScrollView,
   Text,
@@ -9,16 +10,19 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useAuth } from '../../context/AuthContext';
 import { INITIAL_PARKING_AREAS } from '../../data/parkingAreas';
 import { ScreenContainer } from '../../components/ScreenContainer';
+import { fetchParkingTickets } from '../../services/supabaseParkingService';
 import { globalStyles, palette } from '../../styles';
+import type { ParkingTicket } from '../../types/database';
 import { ParkingArea } from '../../types/parking';
 import {
   calculateParkingStatistics,
+  computeDynamicParkingAreas,
   formatRupiah,
   formatTanggalWaktu,
   getTopAvailableAreas,
@@ -32,11 +36,40 @@ export default function HomeScreen() {
 
   const [query, setQuery] = useState<string>('');
   const [kategori, setKategori] = useState<string>('Semua');
+  const [tickets, setTickets] = useState<ParkingTicket[]>([]);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
   const [daftarHasil, setDaftarHasil] = useState<ParkingArea[]>(INITIAL_PARKING_AREAS);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
 
+  const loadTickets = useCallback(async () => {
+    try {
+      const data = await fetchParkingTickets();
+      setTickets(data);
+    } catch {
+      // Tetap tampilkan kapasitas baseline jika tabel belum siap
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadTickets();
+    }, [loadTickets])
+  );
+
+  const dynamicAreas = useMemo(
+    () => computeDynamicParkingAreas(INITIAL_PARKING_AREAS, tickets),
+    [tickets]
+  );
+
+  const activeTicketsCount = useMemo(
+    () => tickets.filter((t) => t.status === 'Aktif').length,
+    [tickets]
+  );
+
   useEffect(() => {
-    const hasil = INITIAL_PARKING_AREAS.filter((item: ParkingArea) => {
+    const hasil = dynamicAreas.filter((item: ParkingArea) => {
       const matchSearch =
         item.namaArea.toLowerCase().includes(query.toLowerCase()) ||
         (item.lokasiGedung ?? '').toLowerCase().includes(query.toLowerCase());
@@ -44,10 +77,10 @@ export default function HomeScreen() {
       return matchSearch && matchKategori;
     });
     setDaftarHasil(hasil);
-  }, [query, kategori]);
+  }, [query, kategori, dynamicAreas]);
 
-  const stats = calculateParkingStatistics(INITIAL_PARKING_AREAS);
-  const topAvailable = getTopAvailableAreas(INITIAL_PARKING_AREAS, 3);
+  const stats = calculateParkingStatistics(dynamicAreas);
+  const topAvailable = getTopAvailableAreas(dynamicAreas, 3);
 
   const userName =
     (user?.user_metadata?.full_name as string | undefined)?.trim() ||
@@ -98,7 +131,7 @@ export default function HomeScreen() {
               Halo, {userName} • {formatTanggalWaktu(new Date())}
             </Text>
             <Text style={{ fontSize: 19, fontWeight: '800', color: '#FFFFFF', marginTop: 2 }}>
-              Papan Okupansi Parkir Kampus
+              Monitoring Parkir Kampus
             </Text>
           </View>
 
@@ -114,6 +147,7 @@ export default function HomeScreen() {
           >
             <Text style={{ fontSize: 11.5, color: '#FBF3E2', fontWeight: '700' }}>
               Terisi rata-rata {stats.rataRataOccupancy}% • Terpadat: {stats.areaTerpadat}
+              {activeTicketsCount > 0 ? ` • ${activeTicketsCount} tiket aktif Anda` : ''}
             </Text>
           </View>
         </View>
@@ -132,7 +166,7 @@ export default function HomeScreen() {
             <Text style={{ fontSize: 20, fontWeight: '800', color: '#FFFFFF' }}>
               {stats.totalKapasitas}
             </Text>
-            <Text style={{ fontSize: 11, color: '#D3E5DD', marginTop: 2 }}>Total Slot</Text>
+            <Text style={{ fontSize: 11, color: '#D3E5DD', marginTop: 2 }}>Kapasitas Total</Text>
           </View>
 
           <View
@@ -455,6 +489,16 @@ export default function HomeScreen() {
         keyExtractor={(item: ParkingArea) => item.id}
         renderItem={renderItem}
         ListHeaderComponent={renderHeader()}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              void loadTickets();
+            }}
+            tintColor={palette.primary}
+          />
+        }
         columnWrapperStyle={
           isWide
             ? {

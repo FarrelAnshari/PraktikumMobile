@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -29,7 +29,7 @@ import {
 } from '../../services/supabaseParkingService';
 import { globalStyles, palette } from '../../styles';
 import type { ParkingTicket, TicketStatus, UserVehicle, VehicleType } from '../../types/database';
-import { formatTanggalWaktu } from '../../utils/helpers';
+import { computeDynamicParkingAreas, formatTanggalWaktu } from '../../utils/helpers';
 
 export default function CheckInTabScreen() {
   const { user } = useAuth();
@@ -53,8 +53,17 @@ export default function CheckInTabScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activeTicketModal, setActiveTicketModal] = useState<ParkingTicket | null>(null);
 
-  const availableAreas = INITIAL_PARKING_AREAS.filter(
-    (a) => a.tipeKendaraan === vehicleType && a.slotTerisi < a.kapasitasTotal
+  const dynamicAreas = useMemo(
+    () => computeDynamicParkingAreas(INITIAL_PARKING_AREAS, tickets),
+    [tickets]
+  );
+
+  const availableAreas = useMemo(
+    () =>
+      dynamicAreas.filter(
+        (a) => a.tipeKendaraan === vehicleType && a.slotTerisi < a.kapasitasTotal
+      ),
+    [dynamicAreas, vehicleType]
   );
 
   // Apply prefill when navigated from Garasi Saya ("Check-In Cepat")

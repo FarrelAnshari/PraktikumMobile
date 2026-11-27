@@ -103,3 +103,7 @@ create policy "parking_tickets_delete_own"
   for delete
   to authenticated
   using ((select auth.uid()) = user_id);
+
+
+ALTER TABLE public.parking_tickets
+ADD COLUMN  catatan text;

@@ -1,18 +1,42 @@
-import React from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { INITIAL_PARKING_AREAS } from '../../data/parkingAreas';
+import { fetchParkingTickets } from '../../services/supabaseParkingService';
 import { globalStyles, palette } from '../../styles';
-import { formatRupiah } from '../../utils/helpers';
+import type { ParkingTicket } from '../../types/database';
+import { computeDynamicParkingAreas, formatRupiah } from '../../utils/helpers';
 
 export default function AreaDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const [tickets, setTickets] = useState<ParkingTicket[]>([]);
 
-  const area = INITIAL_PARKING_AREAS.find((item) => item.id === id);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      fetchParkingTickets()
+        .then((data) => {
+          if (active) setTickets(data);
+        })
+        .catch(() => {
+          // Gunakan baseline jika gagal mengambil tiket
+        });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
+
+  const dynamicAreas = useMemo(
+    () => computeDynamicParkingAreas(INITIAL_PARKING_AREAS, tickets),
+    [tickets]
+  );
+
+  const area = dynamicAreas.find((item) => item.id === id);
 
   const handleKembali = () => {
     if (router.canGoBack()) {

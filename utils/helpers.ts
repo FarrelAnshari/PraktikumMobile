@@ -1,4 +1,5 @@
-import { ParkingArea, ParkingStats, VehicleType } from '../types/parking';
+import { ParkingArea, ParkingStats, ParkingStatus, VehicleType } from '../types/parking';
+import type { ParkingTicket } from '../types/database';
 
 export function formatRupiah(amount: number): string {
   return `Rp ${amount.toLocaleString('id-ID')}`;
@@ -93,5 +94,48 @@ export function getTopAvailableAreas(areas: ParkingArea[], limit: number = 5): P
   }
 
   return result;
+}
+
+/**
+ * Merges baseline campus parking area capacity with active Supabase parking tickets
+ * so slot occupancy and remaining capacity update dynamically on check-in and checkout.
+ */
+export function computeDynamicParkingAreas(
+  baseAreas: ParkingArea[],
+  tickets: ParkingTicket[]
+): ParkingArea[] {
+  const activeCountByArea = new Map<string, number>();
+
+  for (const ticket of tickets) {
+    if (ticket.status === 'Aktif') {
+      activeCountByArea.set(
+        ticket.area_id,
+        (activeCountByArea.get(ticket.area_id) ?? 0) + 1
+      );
+    }
+  }
+
+  return baseAreas.map((area) => {
+    const activeCount = activeCountByArea.get(area.id) ?? 0;
+    if (activeCount === 0) {
+      return area;
+    }
+
+    const slotTerisi = Math.min(area.kapasitasTotal, area.slotTerisi + activeCount);
+    const ratio = area.kapasitasTotal > 0 ? slotTerisi / area.kapasitasTotal : 0;
+
+    let status: ParkingStatus = 'Tersedia';
+    if (slotTerisi >= area.kapasitasTotal || ratio >= 0.9) {
+      status = 'Penuh';
+    } else if (ratio >= 0.7) {
+      status = 'Ramai';
+    }
+
+    return {
+      ...area,
+      slotTerisi,
+      status,
+    };
+  });
 }
 

@@ -10,11 +10,7 @@ function sanitizeKey(key: string): string {
   return key.replace(/[^a-zA-Z0-9._-]/g, '_');
 }
 
-/**
- * Custom storage adapter using expo-secure-store on native (with chunking
- * to handle values larger than the 2048-byte SecureStore limit) and
- * localStorage fallback on web.
- */
+
 const ExpoSecureStoreAdapter = {
   async getItem(key: string): Promise<string | null> {
     if (Platform.OS === 'web') {
@@ -114,13 +110,13 @@ if (!isSupabaseConfigured) {
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        storage: ExpoSecureStoreAdapter,
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: false,
-      },
-    })
+    auth: {
+      storage: ExpoSecureStoreAdapter,
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: false,
+    },
+  })
   : null;
 
 if (Platform.OS !== 'web' && supabase) {
