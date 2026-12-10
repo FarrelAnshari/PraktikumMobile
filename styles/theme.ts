@@ -31,11 +31,20 @@ export const palette = {
   border: '#D9D4C8',
   plateBg: '#1C2220',
   plateText: '#F8F7F4',
+  // Claymorphism tactile surface & edge tokens
+  clayCardBorder: '#E2DDD1',
+  clayCardBottom: '#D6D0C2',
+  clayWellBg: '#EBE7DE',
+  clayWellBorder: '#DAD4C6',
+  clayPrimaryBottom: '#113329',
+  claySecondaryBottom: '#A6C7BA',
+  clayAccentBottom: '#A36D12',
 } as const;
 
 export const radii = {
   sm: 6,
   md: 10,
   lg: 14,
+  clay: 18,
   pill: 999,
 } as const;

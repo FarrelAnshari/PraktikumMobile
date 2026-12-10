@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Modal,
   Platform,
   RefreshControl,
   SafeAreaView,
@@ -16,10 +15,18 @@ import {
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
+import {
+  BiometricTicketModal,
+  type BiometricTicketInfo,
+} from '../../components/BiometricTicketModal';
+import { CampusLocationCard } from '../../components/CampusLocationCard';
 import { LicensePlateBadge } from '../../components/LicensePlateBadge';
+import { ParkingCameraCard } from '../../components/ParkingCameraCard';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { useAuth } from '../../context/AuthContext';
 import { INITIAL_PARKING_AREAS } from '../../data/parkingAreas';
+import { useCampusLocation } from '../../hooks/useCampusLocation';
+import { useParkingCamera } from '../../hooks/useParkingCamera';
 import {
   checkoutParkingTicket,
   createParkingTicket,
@@ -36,6 +43,9 @@ export default function CheckInTabScreen() {
   const params = useLocalSearchParams<{ plate?: string; type?: string; label?: string }>();
   const { width } = useWindowDimensions();
   const isWide = width >= 920;
+
+  const locationState = useCampusLocation();
+  const cameraState = useParkingCamera();
 
   const [activeTab, setActiveTab] = useState<'baru' | 'riwayat'>('baru');
   const [plateNumber, setPlateNumber] = useState('');
@@ -145,6 +155,14 @@ export default function CheckInTabScreen() {
 
   const handleSubmitCheckIn = async () => {
     if (isSubmitting) return;
+    if (!locationState.isWithinCampus) {
+      Alert.alert(
+        'Validasi Lokasi Diperlukan',
+        'Silakan verifikasi lokasi GPS Anda di area Kampus UMM terlebih dahulu sebelum Check-In.'
+      );
+      return;
+    }
+
     const cleanPlate = plateNumber.trim().toUpperCase();
 
     if (!cleanPlate) {
@@ -287,16 +305,13 @@ export default function CheckInTabScreen() {
     statusFilter === 'Semua' ? true : t.status === statusFilter
   );
 
+  const canSubmitCheckIn = locationState.isWithinCampus && !isSubmitting;
+
   const renderCheckInForm = () => (
-    <View
-      style={{
-        backgroundColor: palette.surface,
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: palette.border,
-      }}
-    >
+    <View style={{ gap: 14 }}>
+      <CampusLocationCard locationState={locationState} />
+
+      <View style={globalStyles.clayCard}>
       <View
         style={{
           flexDirection: 'row',
@@ -495,10 +510,40 @@ export default function CheckInTabScreen() {
         );
       })}
 
+      {!locationState.isWithinCampus ? (
+        <View
+          style={{
+            backgroundColor: palette.accentSoft,
+            borderColor: palette.accentBorder,
+            borderWidth: 1,
+            borderRadius: 10,
+            padding: 10,
+            marginTop: 4,
+            marginBottom: 8,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <Ionicons name="lock-closed-outline" size={15} color={palette.warning} />
+          <Text style={{ flex: 1, fontSize: 12, fontWeight: '600', color: palette.warning }}>
+            Verifikasi lokasi GPS di area UMM terlebih dahulu untuk mengaktifkan tombol Check-In.
+          </Text>
+        </View>
+      ) : null}
+
       <TouchableOpacity
-        style={[globalStyles.primaryButton, { marginTop: 8 }, isSubmitting && { opacity: 0.7 }]}
+        style={[
+          globalStyles.clayButtonPrimary,
+          { marginTop: 8 },
+          !canSubmitCheckIn && {
+            backgroundColor: palette.surfaceMuted,
+            borderBottomColor: palette.border,
+            opacity: 0.75,
+          },
+        ]}
         onPress={handleSubmitCheckIn}
-        disabled={isSubmitting}
+        disabled={!canSubmitCheckIn}
       >
         {isSubmitting ? (
           <>
@@ -507,24 +552,32 @@ export default function CheckInTabScreen() {
           </>
         ) : (
           <>
-            <Ionicons name="ticket-outline" size={16} color="#FFFFFF" />
-            <Text style={globalStyles.primaryButtonText}>Terbitkan Tiket Masuk</Text>
+            <Ionicons
+              name={locationState.isWithinCampus ? 'ticket-outline' : 'lock-closed-outline'}
+              size={16}
+              color={locationState.isWithinCampus ? '#FFFFFF' : palette.inkMuted}
+            />
+            <Text
+              style={[
+                globalStyles.primaryButtonText,
+                !locationState.isWithinCampus && { color: palette.inkMuted },
+              ]}
+            >
+              {locationState.isWithinCampus
+                ? 'Terbitkan Tiket Masuk'
+                : 'Check-In Terkunci (Cek Lokasi Dulu)'}
+            </Text>
           </>
         )}
       </TouchableOpacity>
+      </View>
+
+      <ParkingCameraCard cameraState={cameraState} />
     </View>
   );
 
   const renderTicketHistory = () => (
-    <View
-      style={{
-        backgroundColor: palette.surface,
-        borderRadius: 14,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: palette.border,
-      }}
-    >
+    <View style={globalStyles.clayCard}>
       <View
         style={{
           flexDirection: 'row',
@@ -822,94 +875,22 @@ export default function CheckInTabScreen() {
         </ScreenContainer>
       </ScrollView>
 
-      <Modal
+      <BiometricTicketModal
         visible={!!activeTicketModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setActiveTicketModal(null)}
-      >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: 'rgba(24, 32, 30, 0.65)',
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: 20,
-          }}
-        >
-          <View
-            style={{
-              width: '100%',
-              maxWidth: 390,
-              backgroundColor: palette.surface,
-              borderRadius: 16,
-              padding: 22,
-              borderWidth: 1,
-              borderColor: palette.border,
-              alignItems: 'center',
-            }}
-          >
-            <View
-              style={{
-                width: 46,
-                height: 46,
-                borderRadius: 10,
-                backgroundColor: palette.primary,
-                borderBottomWidth: 3,
-                borderBottomColor: palette.accent,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: 10,
-              }}
-            >
-              <Ionicons name="ticket" size={22} color="#FFFFFF" />
-            </View>
-
-            <Text style={[globalStyles.title, { fontSize: 18 }]}>E-TIKET PARKIR KAMPUS</Text>
-            <Text style={globalStyles.subtitle}>{activeTicketModal?.ticket_code}</Text>
-
-            <View
-              style={{
-                width: '100%',
-                marginVertical: 16,
-                padding: 16,
-                backgroundColor: palette.surfaceTint,
-                borderRadius: 12,
-                borderWidth: 1,
-                borderStyle: 'dashed',
-                borderColor: palette.border,
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              {activeTicketModal ? (
-                <LicensePlateBadge plateNumber={activeTicketModal.plate_number} size="lg" />
-              ) : null}
-              {activeTicketModal?.vehicle_label ? (
-                <Text style={{ fontSize: 13, fontWeight: '700', color: palette.ink, marginTop: 4 }}>
-                  {activeTicketModal.vehicle_label}
-                </Text>
-              ) : null}
-              <Text style={{ fontSize: 12.5, color: palette.inkSecondary, textAlign: 'center' }}>
-                {activeTicketModal?.area_name}
-              </Text>
-              <Text style={{ fontSize: 11, color: palette.inkMuted }}>
-                Masuk:{' '}
-                {activeTicketModal
-                  ? formatTanggalWaktu(new Date(activeTicketModal.checked_in_at))
-                  : '-'}
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              style={[globalStyles.primaryButton, { width: '100%' }]}
-              onPress={() => setActiveTicketModal(null)}
-            >
-              <Text style={globalStyles.primaryButtonText}>Tutup E-Tiket</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+        ticket={
+          activeTicketModal
+            ? ({
+                ticketCode: activeTicketModal.ticket_code,
+                plateNumber: activeTicketModal.plate_number,
+                vehicleLabel: activeTicketModal.vehicle_label,
+                areaName: activeTicketModal.area_name,
+                checkedInAtLabel: formatTanggalWaktu(new Date(activeTicketModal.checked_in_at)),
+                statusLabel: activeTicketModal.status,
+              } satisfies BiometricTicketInfo)
+            : null
+        }
+        onClose={() => setActiveTicketModal(null)}
+      />
     </SafeAreaView>
   );
 }

@@ -15,10 +15,6 @@ function requireSupabase() {
   return supabase;
 }
 
-/**
- * Formats Supabase PostgREST/Postgres errors into actionable Indonesian messages,
- * especially when the user has not yet executed `supabase/schema.sql`.
- */
 export function formatSupabaseTableError(error: unknown): string {
   const errObj = error as { code?: string; message?: string; details?: string } | null;
   const rawMessage =

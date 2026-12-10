@@ -22,7 +22,25 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PARKIN memerlukan akses lokasi GPS untuk memvalidasi bahwa Anda berada di area Kampus UMM sebelum Check-In."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "PARKIN memerlukan akses kamera untuk memfoto pilar atau area posisi parkir kendaraan Anda."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "PARKIN memerlukan verifikasi biometrik untuk membuka barcode tiket keluar parkir."
+        }
+      ]
     ]
   }
 }
