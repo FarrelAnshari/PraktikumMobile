@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
 import {
   FlatList,
   RefreshControl,
@@ -46,7 +47,7 @@ export default function HomeScreen() {
       const data = await fetchParkingTickets();
       setTickets(data);
     } catch {
-      // Tetap tampilkan kapasitas baseline jika tabel belum siap
+
     } finally {
       setRefreshing(false);
     }
@@ -502,13 +503,13 @@ export default function HomeScreen() {
         columnWrapperStyle={
           isWide
             ? {
-                width: '100%',
-                maxWidth: 980,
-                alignSelf: 'center',
-                paddingHorizontal: 16,
-                gap: 12,
-                marginBottom: 12,
-              }
+              width: '100%',
+              maxWidth: 980,
+              alignSelf: 'center',
+              paddingHorizontal: 16,
+              gap: 12,
+              marginBottom: 12,
+            }
             : undefined
         }
         ItemSeparatorComponent={isWide ? undefined : () => <View style={{ height: 10 }} />}

@@ -241,22 +241,6 @@ export default function TabsLayout() {
             ),
           }}
         />
-
-        <Tabs.Screen
-          name="member"
-          options={{
-            title: 'Member',
-            headerTitle: 'Member',
-            tabBarLabel: 'Member',
-            tabBarIcon: ({ focused, size }) => (
-              <Ionicons
-                name={focused ? 'card' : 'card-outline'}
-                size={size - 2}
-                color={focused ? palette.primary : palette.inkMuted}
-              />
-            ),
-          }}
-        />
       </Tabs>
 
       <Modal
