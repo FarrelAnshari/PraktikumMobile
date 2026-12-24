@@ -2,6 +2,7 @@
   "expo": {
     "name": "PARKIN - Smart Campus Parking",
     "slug": "parkin-campus-parking",
+    "scheme": "parkin",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,6 +11,11 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.umm.parkin.mobile",
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -39,6 +45,14 @@
         "expo-local-authentication",
         {
           "faceIDPermission": "PARKIN memerlukan verifikasi biometrik untuk membuka barcode tiket keluar parkir."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#1B4D3E",
+          "defaultChannel": "parkin-alerts"
         }
       ]
     ]
