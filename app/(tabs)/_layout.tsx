@@ -241,6 +241,22 @@ export default function TabsLayout() {
             ),
           }}
         />
+
+        <Tabs.Screen
+          name="notifications"
+          options={{
+            title: 'Notifikasi',
+            headerTitle: 'Notifikasi PARKIN',
+            tabBarLabel: 'Notifikasi',
+            tabBarIcon: ({ focused, size }) => (
+              <Ionicons
+                name={focused ? 'notifications' : 'notifications-outline'}
+                size={size - 2}
+                color={focused ? palette.primary : palette.inkMuted}
+              />
+            ),
+          }}
+        />
       </Tabs>
 
       <Modal
