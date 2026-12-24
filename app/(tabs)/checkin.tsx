@@ -24,6 +24,7 @@ import { LicensePlateBadge } from '../../components/LicensePlateBadge';
 import { ParkingCameraCard } from '../../components/ParkingCameraCard';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { useAuth } from '../../context/AuthContext';
+import { useNotifications } from '../../context/NotificationContext';
 import { INITIAL_PARKING_AREAS } from '../../data/parkingAreas';
 import { useCampusLocation } from '../../hooks/useCampusLocation';
 import { useParkingCamera } from '../../hooks/useParkingCamera';
@@ -40,6 +41,7 @@ import { computeDynamicParkingAreas, formatTanggalWaktu } from '../../utils/help
 
 export default function CheckInTabScreen() {
   const { user } = useAuth();
+  const { triggerDelayedReminder, cancelReminder } = useNotifications();
   const params = useLocalSearchParams<{ plate?: string; type?: string; label?: string }>();
   const { width } = useWindowDimensions();
   const isWide = width >= 920;
@@ -54,6 +56,7 @@ export default function CheckInTabScreen() {
   const [selectedAreaId, setSelectedAreaId] = useState('area-2');
 
   const [tickets, setTickets] = useState<ParkingTicket[]>([]);
+  const [ticketReminderIds, setTicketReminderIds] = useState<Record<string, string>>({});
   const [myVehicles, setMyVehicles] = useState<UserVehicle[]>([]);
   const [statusFilter, setStatusFilter] = useState<'Semua' | TicketStatus>('Semua');
   const [isLoadingData, setIsLoadingData] = useState(true);
@@ -214,6 +217,25 @@ export default function CheckInTabScreen() {
       setActiveTicketModal(created);
       setPlateNumber('');
       setVehicleLabel('');
+
+      void triggerDelayedReminder({
+        seconds: 10,
+        title: `Pengingat Parkir ${cleanPlate}`,
+        body: `Kendaraan Anda tercatat di ${targetArea.namaArea}. Ketuk untuk membuka E-Tiket.`,
+        data: {
+          screen: '/modal/ticket',
+          ticketCode: created.ticket_code,
+          plateNumber: created.plate_number,
+          category: 'ticket',
+        },
+      })
+        .then((reminderId) => {
+          setTicketReminderIds((prev) => ({ ...prev, [created.id]: reminderId }));
+        })
+        .catch(() => {
+          // Abaikan bila izin notifikasi belum diberikan atau berjalan di mode web
+        });
+
       if (!isWide) {
         setActiveTab('riwayat');
       }
@@ -241,6 +263,18 @@ export default function CheckInTabScreen() {
     try {
       const updated = await checkoutParkingTicket(ticket.id);
       setTickets((prev) => prev.map((t) => (t.id === ticket.id ? updated : t)));
+
+      const reminderId = ticketReminderIds[ticket.id];
+      if (reminderId) {
+        void cancelReminder(reminderId).catch(() => {
+          // Abaikan bila pengingat sudah terpicu atau terhapus
+        });
+        setTicketReminderIds((prev) => {
+          const next = { ...prev };
+          delete next[ticket.id];
+          return next;
+        });
+      }
     } catch (err) {
       setTickets(previous);
       setErrorMessage(err instanceof Error ? err.message : 'Gagal memperbarui status checkout.');
@@ -735,6 +769,11 @@ export default function CheckInTabScreen() {
                     <Text style={{ fontSize: 11, color: palette.inkMuted }}>
                       Masuk: {formatTanggalWaktu(new Date(t.checked_in_at))}
                     </Text>
+                    {isAktif && ticketReminderIds[t.id] ? (
+                      <Text style={{ fontSize: 11, fontWeight: '700', color: palette.primary }}>
+                        Pengingat notifikasi aktif (batal otomatis saat Checkout)
+                      </Text>
+                    ) : null}
                   </View>
                 </View>
 

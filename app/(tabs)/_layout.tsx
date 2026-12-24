@@ -243,14 +243,14 @@ export default function TabsLayout() {
         />
 
         <Tabs.Screen
-          name="member"
+          name="notifications"
           options={{
-            title: 'Member',
-            headerTitle: 'Member',
-            tabBarLabel: 'Member',
+            title: 'Notifikasi',
+            headerTitle: 'Notifikasi PARKIN',
+            tabBarLabel: 'Notifikasi',
             tabBarIcon: ({ focused, size }) => (
               <Ionicons
-                name={focused ? 'card' : 'card-outline'}
+                name={focused ? 'notifications' : 'notifications-outline'}
                 size={size - 2}
                 color={focused ? palette.primary : palette.inkMuted}
               />
