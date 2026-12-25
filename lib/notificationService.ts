@@ -23,10 +23,7 @@ const ALLOWED_STATIC_ROUTES = new Set<string>([
 
 let handlerConfigured = false;
 
-/**
- * Configures foreground notification presentation using Expo SDK 58
- * non-deprecated NotificationBehavior flags (shouldShowBanner & shouldShowList).
- */
+
 export function configureForegroundNotificationHandler(): void {
   if (handlerConfigured || Platform.OS === 'web') {
     return;
@@ -59,7 +56,6 @@ export async function setupAndroidNotificationChannel(): Promise<void> {
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
     lightColor: '#1B4D3E',
-    sound: 'default',
   });
 }
 
@@ -110,7 +106,7 @@ export async function sendInstantParkinNotification(
     content: {
       title: request.title,
       body: request.body,
-      sound: 'default',
+      sound: true,
       data: request.data ?? {},
     },
     trigger: null,
@@ -145,7 +141,7 @@ export async function scheduleDelayedParkinReminder(
     content: {
       title: request.title,
       body: request.body,
-      sound: 'default',
+      sound: true,
       data: request.data ?? {},
     },
     trigger: {
@@ -189,7 +185,7 @@ export async function scheduleDailyParkinReminder(
     content: {
       title: request.title,
       body: request.body,
-      sound: 'default',
+      sound: true,
       data: request.data ?? {},
     },
     trigger: {
