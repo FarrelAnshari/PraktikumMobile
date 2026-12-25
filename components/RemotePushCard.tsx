@@ -107,10 +107,6 @@ function notify(title: string, message: string) {
   Alert.alert(title, message);
 }
 
-/**
- * Claymorphism card for Expo Push Token registration (FCM v1), clipboard copy,
- * PARKIN routing payload presets, test push dispatch, and receiver event logs.
- */
 export function RemotePushCard() {
   const {
     registration,
@@ -167,7 +163,6 @@ export function RemotePushCard() {
 
   return (
     <View style={{ gap: 14 }}>
-      {/* Token Registration Card */}
       <View style={globalStyles.clayCard}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
           <View
@@ -260,7 +255,6 @@ export function RemotePushCard() {
           </Text>
         </TouchableOpacity>
 
-        {/* Payload Preset & Tester */}
         <View
           style={{
             marginTop: 14,
@@ -369,7 +363,6 @@ export function RemotePushCard() {
         </View>
       </View>
 
-      {/* Receiver & Routing Log Card */}
       <View style={globalStyles.clayCard}>
         <View
           style={{

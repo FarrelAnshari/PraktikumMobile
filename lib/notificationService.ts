@@ -42,9 +42,6 @@ export function configureForegroundNotificationHandler(): void {
   handlerConfigured = true;
 }
 
-/**
- * Creates or updates the high-priority Android notification channel (API 26+).
- */
 export async function setupAndroidNotificationChannel(): Promise<void> {
   if (Platform.OS !== 'android') {
     return;
@@ -59,9 +56,6 @@ export async function setupAndroidNotificationChannel(): Promise<void> {
   });
 }
 
-/**
- * Checks existing OS notification permission and requests it if not yet granted.
- */
 export async function ensureNotificationPermission(): Promise<boolean> {
   if (Platform.OS === 'web') {
     return false;
@@ -84,9 +78,6 @@ export interface LocalNotificationRequest {
   data?: ParkinNotificationPayload;
 }
 
-/**
- * Triggers an immediate local notification (trigger: null).
- */
 export async function sendInstantParkinNotification(
   request: LocalNotificationRequest
 ): Promise<string> {
@@ -117,9 +108,6 @@ export interface DelayedReminderRequest extends LocalNotificationRequest {
   seconds: number;
 }
 
-/**
- * Schedules a one-shot delayed local notification using TIME_INTERVAL trigger.
- */
 export async function scheduleDelayedParkinReminder(
   request: DelayedReminderRequest
 ): Promise<string> {
@@ -158,11 +146,6 @@ export interface DailyReminderRequest extends LocalNotificationRequest {
   minute: number;
 }
 
-/**
- * Schedules a repeating daily local reminder using DAILY trigger.
- * Note: In Expo SDK 58 (expo-notifications ~58.1.x), DailyTriggerInput does not
- * accept a `repeats` field because DAILY triggers repeat inherently.
- */
 export async function scheduleDailyParkinReminder(
   request: DailyReminderRequest
 ): Promise<string> {
@@ -197,9 +180,6 @@ export async function scheduleDailyParkinReminder(
   });
 }
 
-/**
- * Cancels only the specified scheduled notification ID without affecting others.
- */
 export async function cancelSpecificParkinReminder(notificationId: string): Promise<void> {
   if (Platform.OS === 'web' || !notificationId) {
     return;
@@ -208,9 +188,6 @@ export async function cancelSpecificParkinReminder(notificationId: string): Prom
   await Notifications.cancelScheduledNotificationAsync(notificationId);
 }
 
-/**
- * Cancels all pending scheduled notifications and clears delivered tray notifications.
- */
 export async function clearAllParkinReminders(): Promise<void> {
   if (Platform.OS === 'web') {
     return;
@@ -247,9 +224,6 @@ function formatTriggerLabel(trigger: Notifications.NotificationRequest['trigger'
   return 'Terjadwal';
 }
 
-/**
- * Returns formatted summaries of all pending scheduled notifications.
- */
 export async function listScheduledParkinReminders(): Promise<ScheduledReminderSummary[]> {
   if (Platform.OS === 'web') {
     return [];
@@ -284,10 +258,6 @@ function extractEasProjectId(): string | null {
   return null;
 }
 
-/**
- * Validates physical device, sets up Android notification channel, requests
- * permission, and fetches the unique ExponentPushToken for FCM v1 remote pushes.
- */
 export async function registerForParkinPushToken(): Promise<PushRegistrationState> {
   const projectId = extractEasProjectId();
 
@@ -359,9 +329,6 @@ export interface RemotePushApiRequest {
   data?: ParkinNotificationPayload;
 }
 
-/**
- * Sends a test remote push message through Expo Push HTTP API (exp.host).
- */
 export async function sendExpoPushNotificationViaApi(
   request: RemotePushApiRequest
 ): Promise<RemotePushSendResult> {
@@ -427,10 +394,6 @@ export async function sendExpoPushNotificationViaApi(
   }
 }
 
-/**
- * Resolves a notification data payload into a safe PARKIN Expo Router destination.
- * Falls back to '/(tabs)' when no valid route is provided.
- */
 export function resolveParkinNotificationRoute(
   rawData: Record<string, unknown> | undefined
 ): string {

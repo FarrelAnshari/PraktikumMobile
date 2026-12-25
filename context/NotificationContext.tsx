@@ -79,10 +79,6 @@ function formatLogEntry(
   };
 }
 
-/**
- * Global provider managing Expo push token registration, scheduled reminder state,
- * foreground/background/cold-start listeners, and safe in-app route dispatching.
- */
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const rootNavigationState = useRootNavigationState();
@@ -107,7 +103,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       const items = await listScheduledParkinReminders();
       setScheduledReminders(items);
     } catch {
-      // Abaikan jika platform tidak mendukung pembacaan jadwal lokal
     }
   }, []);
 
@@ -129,7 +124,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     [appendLog]
   );
 
-  // Register lifecycle listeners: foreground arrival, tap response, and cold-start launch
   useEffect(() => {
     if (Platform.OS === 'web') {
       return;
@@ -145,7 +139,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         handleNotificationResponse('cold_start', response);
       })
       .catch(() => {
-        // Abaikan jika tidak ada response cold-start
       });
 
     const receivedSubscription = Notifications.addNotificationReceivedListener((notification) => {
@@ -167,7 +160,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     };
   }, [appendLog, handleNotificationResponse, refreshScheduled]);
 
-  // Dispatch queued notification routes only once Auth Guard & Root Navigator are ready
   useEffect(() => {
     if (!pendingRoute || authLoading || !session || !rootNavigationState?.key) {
       return;
@@ -296,9 +288,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   );
 }
 
-/**
- * Hook to access global PARKIN notification state and actions.
- */
 export function useNotifications(): NotificationContextType {
   const context = useContext(NotificationContext);
   if (context === undefined) {

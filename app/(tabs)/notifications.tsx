@@ -14,10 +14,6 @@ import { ScreenContainer } from '../../components/ScreenContainer';
 import { useNotifications } from '../../context/NotificationContext';
 import { globalStyles, palette } from '../../styles';
 
-/**
- * Dedicated Notifications tab for managing local reminders, daily alerts,
- * Expo Push Token registration (FCM v1), and in-app payload routing logs.
- */
 export default function NotificationsTabScreen() {
   const { refreshScheduled } = useNotifications();
   const { width } = useWindowDimensions();

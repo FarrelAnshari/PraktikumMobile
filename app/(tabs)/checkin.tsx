@@ -79,7 +79,6 @@ export default function CheckInTabScreen() {
     [dynamicAreas, vehicleType]
   );
 
-  // Apply prefill when navigated from Garasi Saya ("Check-In Cepat")
   useEffect(() => {
     if (params.plate) {
       setPlateNumber(params.plate.toUpperCase());
@@ -95,7 +94,6 @@ export default function CheckInTabScreen() {
     }
   }, [params.plate, params.type, params.label]);
 
-  // Keep selectedAreaId synchronized with the active vehicleType
   useEffect(() => {
     const valid = availableAreas.some((a) => a.id === selectedAreaId);
     if (!valid && availableAreas.length > 0) {
@@ -233,7 +231,6 @@ export default function CheckInTabScreen() {
           setTicketReminderIds((prev) => ({ ...prev, [created.id]: reminderId }));
         })
         .catch(() => {
-          // Abaikan bila izin notifikasi belum diberikan atau berjalan di mode web
         });
 
       if (!isWide) {
@@ -267,7 +264,6 @@ export default function CheckInTabScreen() {
       const reminderId = ticketReminderIds[ticket.id];
       if (reminderId) {
         void cancelReminder(reminderId).catch(() => {
-          // Abaikan bila pengingat sudah terpicu atau terhapus
         });
         setTicketReminderIds((prev) => {
           const next = { ...prev };

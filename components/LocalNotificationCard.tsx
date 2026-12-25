@@ -23,10 +23,6 @@ function showFeedback(title: string, message: string) {
   Alert.alert(title, message);
 }
 
-/**
- * Claymorphism card for testing instant, 5-second delayed, and daily scheduled
- * local notifications, plus cancelling specific or all pending reminders.
- */
 export function LocalNotificationCard() {
   const {
     scheduledReminders,
